@@ -30,7 +30,7 @@
             android:launchMode="singleInstance"
             android:taskAffinity=""
             android:theme="@style/Theme.DailyLedger.QuickDialog"
-            android:windowSoftInputMode="adjustResize|stateVisible" />
+            android:windowSoftInputMode="adjustResize|stateAlwaysHidden" />
 
         <service
             android:name=".LedgerTileService"

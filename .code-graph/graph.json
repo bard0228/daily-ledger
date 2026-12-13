@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-13 22:21:38 (Asia/Taipei)",
+  "generated_at": "2026-12-13 22:54:55 (Asia/Taipei)",
   "root": "daily-ledger",
   "stats": {
     "files": 18,
@@ -29,7 +29,7 @@
       "file": "android/app/src/main/java/com/bard0228/dailyledger/QuickEntryActivity.kt",
       "in_degree": 0,
       "out_degree": 0,
-      "lines": 339
+      "lines": 373
     },
     {
       "file": "android/app/src/main/java/com/bard0228/dailyledger/LiquidDatePickerDialog.kt",
@@ -204,7 +204,7 @@
       "imports": []
     },
     "android/app/src/main/java/com/bard0228/dailyledger/QuickEntryActivity.kt": {
-      "lines": 339,
+      "lines": 373,
       "group": "android",
       "symbols": [
         "QuickEntryActivity",
@@ -217,7 +217,7 @@
         "refreshCategorySelection",
         "showError",
         "submitEntry",
-        "updateFlowButtonUi",
+        "updateFlowSwitchUi",
         "updateSubCategoryHint"
       ],
       "imports": []

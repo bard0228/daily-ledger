@@ -1,7 +1,7 @@
 package com.bard0228.dailyledger
 
-import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
@@ -35,7 +35,10 @@ class QuickEntryActivity : AppCompatActivity() {
     private lateinit var rootOverlay: FrameLayout
     private lateinit var scrollContainer: ScrollView
     private lateinit var glassCard: View
-    private lateinit var btnFlowToggle: MaterialButton
+    private lateinit var flowSwitchTrack: FrameLayout
+    private lateinit var flowSwitchThumb: View
+    private lateinit var tvFlowExpense: TextView
+    private lateinit var tvFlowIncome: TextView
     private lateinit var tvDate: TextView
     private lateinit var gridCategories: GridLayout
     private lateinit var etItemName: EditText
@@ -61,7 +64,10 @@ class QuickEntryActivity : AppCompatActivity() {
         rootOverlay = findViewById(R.id.rootOverlay)
         scrollContainer = findViewById(R.id.scrollContainer)
         glassCard = findViewById(R.id.glassCard)
-        btnFlowToggle = findViewById(R.id.btnFlowToggle)
+        flowSwitchTrack = findViewById(R.id.flowSwitchTrack)
+        flowSwitchThumb = findViewById(R.id.flowSwitchThumb)
+        tvFlowExpense = findViewById(R.id.tvFlowExpense)
+        tvFlowIncome = findViewById(R.id.tvFlowIncome)
         tvDate = findViewById(R.id.tvDate)
         gridCategories = findViewById(R.id.gridCategories)
         etItemName = findViewById(R.id.etItemName)
@@ -69,6 +75,9 @@ class QuickEntryActivity : AppCompatActivity() {
         etSubCategory = findViewById(R.id.etSubCategory)
         tvError = findViewById(R.id.tvError)
         btnSubmit = findViewById(R.id.btnSubmit)
+
+        // Ensure no EditText auto-focuses on launch
+        rootOverlay.requestFocus()
 
         val density = resources.displayMetrics.density
         val padH = (16 * density).toInt()
@@ -84,8 +93,14 @@ class QuickEntryActivity : AppCompatActivity() {
             lp.gravity = if (ime.bottom > 0) Gravity.BOTTOM else Gravity.CENTER
             scrollContainer.layoutParams = lp
 
+            // Scroll visually without stealing focus from user's tapped EditText
             if (ime.bottom > 0) {
-                scrollContainer.post { scrollContainer.fullScroll(View.FOCUS_DOWN) }
+                scrollContainer.post {
+                    val focused = currentFocus
+                    if (focused != null) {
+                        scrollContainer.smoothScrollTo(0, focused.bottom)
+                    }
+                }
             }
             insets
         }
@@ -101,8 +116,8 @@ class QuickEntryActivity : AppCompatActivity() {
             if (!isSubmitting) animateOutAndFinish()
         }
 
-        val btnToday = findViewById<MaterialButton>(R.id.btnToday)
-        val btnYesterday = findViewById<MaterialButton>(R.id.btnYesterday)
+        val btnToday = findViewById<TextView>(R.id.btnToday)
+        val btnYesterday = findViewById<TextView>(R.id.btnYesterday)
 
         btnToday.setOnClickListener {
             selectedDate = LedgerLogic.todayTaipei()
@@ -114,20 +129,20 @@ class QuickEntryActivity : AppCompatActivity() {
         }
         tvDate.setOnClickListener { openLiquidDatePicker() }
 
-        btnFlowToggle.setOnClickListener {
+        flowSwitchTrack.setOnClickListener {
             flowType = if (flowType == "支出") "收入" else "支出"
-            updateFlowButtonUi()
+            updateFlowSwitchUi(animate = true)
             rebuildCategoryGrid()
         }
 
-        DropletPressHelper.attach(btnFlowToggle)
+        DropletPressHelper.attach(flowSwitchTrack)
         DropletPressHelper.attach(btnClose)
         DropletPressHelper.attach(tvDate)
         DropletPressHelper.attach(btnToday)
         DropletPressHelper.attach(btnYesterday)
         DropletPressHelper.attach(btnSubmit)
 
-        updateFlowButtonUi()
+        updateFlowSwitchUi(animate = false)
         rebuildCategoryGrid()
 
         btnSubmit.setOnClickListener { submitEntry() }
@@ -148,7 +163,6 @@ class QuickEntryActivity : AppCompatActivity() {
                     .translationY(0f)
                     .setDuration(300L)
                     .setInterpolator(OvershootInterpolator(1.35f))
-                    .withEndAction { etItemName.requestFocus() }
                     .start()
             }
         }, 180L)
@@ -169,6 +183,7 @@ class QuickEntryActivity : AppCompatActivity() {
             .setDuration(160L)
             .withEndAction {
                 finish()
+                @Suppress("DEPRECATION")
                 overridePendingTransition(0, 0)
             }
             .start()
@@ -179,14 +194,33 @@ class QuickEntryActivity : AppCompatActivity() {
         if (!isSubmitting) animateOutAndFinish()
     }
 
-    private fun updateFlowButtonUi() {
-        btnFlowToggle.text = flowType
-        if (flowType == "支出") {
-            btnFlowToggle.setTextColor(Color.parseColor("#A86C72"))
-            btnFlowToggle.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#24A86C72"))
+    private fun updateFlowSwitchUi(animate: Boolean) {
+        val density = resources.displayMetrics.density
+        val targetX = if (flowType == "支出") 0f else 53f * density
+        val thumbColor = if (flowType == "支出") Color.parseColor("#A86C72") else Color.parseColor("#5B8270")
+
+        flowSwitchThumb.background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = 13f * density
+            setColor(thumbColor)
+        }
+
+        if (animate) {
+            flowSwitchThumb.animate()
+                .translationX(targetX)
+                .setDuration(240L)
+                .setInterpolator(OvershootInterpolator(1.3f))
+                .start()
         } else {
-            btnFlowToggle.setTextColor(Color.parseColor("#5B8270"))
-            btnFlowToggle.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#245B8270"))
+            flowSwitchThumb.translationX = targetX
+        }
+
+        if (flowType == "支出") {
+            tvFlowExpense.setTextColor(Color.WHITE)
+            tvFlowIncome.setTextColor(Color.parseColor("#475569"))
+        } else {
+            tvFlowExpense.setTextColor(Color.parseColor("#475569"))
+            tvFlowIncome.setTextColor(Color.WHITE)
         }
     }
 
