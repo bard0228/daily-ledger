@@ -7,10 +7,14 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.widget.EditText
+import android.widget.ScrollView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.materialswitch.MaterialSwitch
 
@@ -33,7 +37,20 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         setContentView(R.layout.activity_main)
+
+        val mainScroll = findViewById<ScrollView>(R.id.mainScroll)
+        val density = resources.displayMetrics.density
+        val padH = (20 * density).toInt()
+        val padV = (20 * density).toInt()
+
+        ViewCompat.setOnApplyWindowInsetsListener(mainScroll) { v, insets ->
+            val sysBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            v.setPadding(padH, sysBars.top + padV, padH, maxOf(sysBars.bottom, ime.bottom) + padV)
+            insets
+        }
 
         etWebAppUrl = findViewById(R.id.etWebAppUrl)
         etApiToken = findViewById(R.id.etApiToken)
@@ -43,7 +60,15 @@ class MainActivity : AppCompatActivity() {
         etApiToken.setText(LedgerPrefs.getApiToken(this))
         swPersistentNotif.isChecked = LedgerPrefs.isPersistentNotificationEnabled(this)
 
-        findViewById<MaterialButton>(R.id.btnSave).setOnClickListener {
+        val btnSave = findViewById<MaterialButton>(R.id.btnSave)
+        val btnOpenQuickEntry = findViewById<MaterialButton>(R.id.btnOpenQuickEntry)
+        val btnOpenWeb = findViewById<MaterialButton>(R.id.btnOpenWeb)
+
+        DropletPressHelper.attach(btnSave)
+        DropletPressHelper.attach(btnOpenQuickEntry)
+        DropletPressHelper.attach(btnOpenWeb)
+
+        btnSave.setOnClickListener {
             if (swPersistentNotif.isChecked && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 val granted = ContextCompat.checkSelfPermission(
                     this,
@@ -57,11 +82,11 @@ class MainActivity : AppCompatActivity() {
             saveAndSync()
         }
 
-        findViewById<MaterialButton>(R.id.btnOpenQuickEntry).setOnClickListener {
+        btnOpenQuickEntry.setOnClickListener {
             startActivity(Intent(this, QuickEntryActivity::class.java))
         }
 
-        findViewById<MaterialButton>(R.id.btnOpenWeb).setOnClickListener {
+        btnOpenWeb.setOnClickListener {
             val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://bard0228.github.io/daily-ledger/"))
             startActivity(intent)
         }

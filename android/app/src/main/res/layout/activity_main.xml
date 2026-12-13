@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/mainScroll"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#EEF3F9"
-    android:padding="20dp">
+    android:background="#EEF2F7"
+    android:clipToPadding="false"
+    android:paddingHorizontal="20dp"
+    android:paddingVertical="20dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -14,18 +17,11 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:letterSpacing="-0.005"
             android:text="日常記帳本 — 快速設定"
-            android:textColor="#0B1220"
+            android:textColor="#1E293B"
             android:textSize="22sp"
             android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="請先在 Google 試算表部署 Code.gs 為 Web App，再將網址與 API Token 貼入下方。"
-            android:textColor="#475569"
-            android:textSize="13sp" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -33,13 +29,13 @@
             android:layout_marginTop="16dp"
             android:background="@drawable/bg_liquid_glass_card"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:padding="18dp">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Apps Script Web App 網址"
-                android:textColor="#334155"
+                android:textColor="#475569"
                 android:textSize="13sp"
                 android:textStyle="bold" />
 
@@ -52,16 +48,17 @@
                 android:hint="https://script.google.com/macros/s/.../exec"
                 android:inputType="textUri"
                 android:maxLines="2"
-                android:paddingHorizontal="12dp"
-                android:textColor="#0B1220"
+                android:paddingHorizontal="14dp"
+                android:textColor="#1E293B"
+                android:textColorHint="#94A3B8"
                 android:textSize="13sp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="14dp"
                 android:text="API Token"
-                android:textColor="#334155"
+                android:textColor="#475569"
                 android:textSize="13sp"
                 android:textStyle="bold" />
 
@@ -71,11 +68,12 @@
                 android:layout_height="46dp"
                 android:layout_marginTop="6dp"
                 android:background="@drawable/bg_liquid_input"
-                android:hint="輸入於試算表設定的 API Token"
+                android:hint="輸入 API Token"
                 android:inputType="text"
                 android:maxLines="1"
-                android:paddingHorizontal="12dp"
-                android:textColor="#0B1220"
+                android:paddingHorizontal="14dp"
+                android:textColor="#1E293B"
+                android:textColorHint="#94A3B8"
                 android:textSize="14sp" />
 
             <com.google.android.material.materialswitch.MaterialSwitch
@@ -83,19 +81,20 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
-                android:text="在通知列顯示常駐快速記帳入口"
-                android:textColor="#0B1220"
+                android:text="常駐通知列快速入口"
+                android:textColor="#1E293B"
                 android:textSize="14sp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSave"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
-                android:layout_marginTop="14dp"
+                android:layout_marginTop="16dp"
                 android:text="儲存設定"
+                android:textColor="#FFFFFF"
                 android:textStyle="bold"
-                app:backgroundTint="#2563EB"
-                app:cornerRadius="14dp" />
+                app:backgroundTint="#62768C"
+                app:cornerRadius="16dp" />
         </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
@@ -104,8 +103,10 @@
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:layout_marginTop="14dp"
-            android:text="立即開啟懸浮記帳視窗"
-            app:cornerRadius="14dp" />
+            android:text="開啟懸浮記帳視窗"
+            android:textColor="#1E293B"
+            app:backgroundTint="#D9E2EC"
+            app:cornerRadius="16dp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnOpenWeb"
@@ -114,14 +115,8 @@
             android:layout_height="48dp"
             android:layout_marginTop="8dp"
             android:text="開啟日常記帳本網頁版"
-            app:cornerRadius="14dp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:text="提示：從螢幕最上方下拉「快速設定」→ 點編輯（鉛筆）→ 將「快速記帳」方塊拖進面板，之後隨時下拉點擊即可記帳。"
-            android:textColor="#64748B"
-            android:textSize="12sp" />
+            android:textColor="#475569"
+            app:cornerRadius="16dp"
+            app:strokeColor="#CBD5E1" />
     </LinearLayout>
 </ScrollView>

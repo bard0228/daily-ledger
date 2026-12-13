@@ -1,0 +1,302 @@
+{
+  "generated_at": "2026-12-13 22:21:38 (Asia/Taipei)",
+  "root": "daily-ledger",
+  "stats": {
+    "files": 18,
+    "edges": 1,
+    "communities": 3
+  },
+  "god_nodes": [
+    {
+      "file": "tests/verify-runner.mjs",
+      "in_degree": 1,
+      "out_degree": 0,
+      "lines": 296
+    },
+    {
+      "file": "tests/verify-ui.mjs",
+      "in_degree": 0,
+      "out_degree": 1,
+      "lines": 521
+    },
+    {
+      "file": "index.html",
+      "in_degree": 0,
+      "out_degree": 0,
+      "lines": 1520
+    },
+    {
+      "file": "android/app/src/main/java/com/bard0228/dailyledger/QuickEntryActivity.kt",
+      "in_degree": 0,
+      "out_degree": 0,
+      "lines": 339
+    },
+    {
+      "file": "android/app/src/main/java/com/bard0228/dailyledger/LiquidDatePickerDialog.kt",
+      "in_degree": 0,
+      "out_degree": 0,
+      "lines": 231
+    },
+    {
+      "file": "android/app/src/main/java/com/bard0228/dailyledger/LedgerLogic.kt",
+      "in_degree": 0,
+      "out_degree": 0,
+      "lines": 143
+    },
+    {
+      "file": "android/app/src/main/java/com/bard0228/dailyledger/MainActivity.kt",
+      "in_degree": 0,
+      "out_degree": 0,
+      "lines": 106
+    },
+    {
+      "file": "android/app/src/test/java/com/bard0228/dailyledger/LedgerLogicTest.kt",
+      "in_degree": 0,
+      "out_degree": 0,
+      "lines": 95
+    },
+    {
+      "file": "tests/verify-codegs.mjs",
+      "in_degree": 0,
+      "out_degree": 0,
+      "lines": 95
+    },
+    {
+      "file": "android-overscroll.js",
+      "in_degree": 0,
+      "out_degree": 0,
+      "lines": 71
+    }
+  ],
+  "communities": {
+    "(root)": [
+      "android-overscroll.js",
+      "index.html",
+      "sw.js"
+    ],
+    "android": [
+      "android/app/src/main/java/com/bard0228/dailyledger/BootReceiver.kt",
+      "android/app/src/main/java/com/bard0228/dailyledger/DropletPressHelper.kt",
+      "android/app/src/main/java/com/bard0228/dailyledger/LedgerApiClient.kt",
+      "android/app/src/main/java/com/bard0228/dailyledger/LedgerLogic.kt",
+      "android/app/src/main/java/com/bard0228/dailyledger/LedgerPrefs.kt",
+      "android/app/src/main/java/com/bard0228/dailyledger/LedgerTileService.kt",
+      "android/app/src/main/java/com/bard0228/dailyledger/LiquidDatePickerDialog.kt",
+      "android/app/src/main/java/com/bard0228/dailyledger/MainActivity.kt",
+      "android/app/src/main/java/com/bard0228/dailyledger/PersistentNotificationHelper.kt",
+      "android/app/src/main/java/com/bard0228/dailyledger/QuickEntryActivity.kt",
+      "android/app/src/test/java/com/bard0228/dailyledger/LedgerLogicTest.kt"
+    ],
+    "tests": [
+      "tests/verify-codegs.mjs",
+      "tests/verify-runner.mjs",
+      "tests/verify-status-hidden.py",
+      "tests/verify-ui.mjs"
+    ]
+  },
+  "nodes": {
+    "android-overscroll.js": {
+      "lines": 71,
+      "group": "(root)",
+      "symbols": [
+        "applyStretch",
+        "attachAndroidEdgeStretch",
+        "onEnd",
+        "release"
+      ],
+      "imports": []
+    },
+    "android/app/src/main/java/com/bard0228/dailyledger/BootReceiver.kt": {
+      "lines": 13,
+      "group": "android",
+      "symbols": [
+        "BootReceiver",
+        "onReceive"
+      ],
+      "imports": []
+    },
+    "android/app/src/main/java/com/bard0228/dailyledger/DropletPressHelper.kt": {
+      "lines": 34,
+      "group": "android",
+      "symbols": [
+        "DropletPressHelper",
+        "attach"
+      ],
+      "imports": []
+    },
+    "android/app/src/main/java/com/bard0228/dailyledger/LedgerApiClient.kt": {
+      "lines": 61,
+      "group": "android",
+      "symbols": [
+        "LedgerApiClient",
+        "postEntry",
+        "readStream"
+      ],
+      "imports": []
+    },
+    "android/app/src/main/java/com/bard0228/dailyledger/LedgerLogic.kt": {
+      "lines": 143,
+      "group": "android",
+      "symbols": [
+        "ApiResult",
+        "LedgerLogic",
+        "ValidationResult",
+        "buildPayloadJson",
+        "inferFoodSubCategoryTaipei",
+        "parseServerResponse",
+        "todayTaipei",
+        "validateEntry",
+        "yesterdayTaipei"
+      ],
+      "imports": []
+    },
+    "android/app/src/main/java/com/bard0228/dailyledger/LedgerPrefs.kt": {
+      "lines": 38,
+      "group": "android",
+      "symbols": [
+        "LedgerPrefs",
+        "getApiToken",
+        "getWebAppUrl",
+        "isConfigured",
+        "isPersistentNotificationEnabled",
+        "saveConfig"
+      ],
+      "imports": []
+    },
+    "android/app/src/main/java/com/bard0228/dailyledger/LedgerTileService.kt": {
+      "lines": 48,
+      "group": "android",
+      "symbols": [
+        "LedgerTileService",
+        "onClick",
+        "onStartListening"
+      ],
+      "imports": []
+    },
+    "android/app/src/main/java/com/bard0228/dailyledger/LiquidDatePickerDialog.kt": {
+      "lines": 231,
+      "group": "android",
+      "symbols": [
+        "LiquidDatePickerDialog",
+        "createNavButton",
+        "dp",
+        "renderCalendar"
+      ],
+      "imports": []
+    },
+    "android/app/src/main/java/com/bard0228/dailyledger/MainActivity.kt": {
+      "lines": 106,
+      "group": "android",
+      "symbols": [
+        "MainActivity",
+        "onCreate",
+        "saveAndSync"
+      ],
+      "imports": []
+    },
+    "android/app/src/main/java/com/bard0228/dailyledger/PersistentNotificationHelper.kt": {
+      "lines": 56,
+      "group": "android",
+      "symbols": [
+        "PersistentNotificationHelper",
+        "sync"
+      ],
+      "imports": []
+    },
+    "android/app/src/main/java/com/bard0228/dailyledger/QuickEntryActivity.kt": {
+      "lines": 339,
+      "group": "android",
+      "symbols": [
+        "QuickEntryActivity",
+        "animateOutAndFinish",
+        "onBackPressed",
+        "onCreate",
+        "onDestroy",
+        "openLiquidDatePicker",
+        "rebuildCategoryGrid",
+        "refreshCategorySelection",
+        "showError",
+        "submitEntry",
+        "updateFlowButtonUi",
+        "updateSubCategoryHint"
+      ],
+      "imports": []
+    },
+    "android/app/src/test/java/com/bard0228/dailyledger/LedgerLogicTest.kt": {
+      "lines": 95,
+      "group": "android",
+      "symbols": [
+        "LedgerLogicTest",
+        "buildPayloadJson_infersFoodSubCategoryWhenBlank",
+        "expenseCategories_includesOtherAndFitsFourColumnGrid",
+        "inferFoodSubCategory_usesTaipeiTime",
+        "parseServerResponse_handlesOkAndUnauthorized",
+        "validateEntry_defaultsBlankDateToTodayTaipei",
+        "validateEntry_respectsExplicitDateAndRejectsInvalidAmount"
+      ],
+      "imports": []
+    },
+    "index.html": {
+      "lines": 1520,
+      "group": "(root)",
+      "symbols": [],
+      "imports": []
+    },
+    "sw.js": {
+      "lines": 42,
+      "group": "(root)",
+      "symbols": [],
+      "imports": []
+    },
+    "tests/verify-codegs.mjs": {
+      "lines": 95,
+      "group": "tests",
+      "symbols": [],
+      "imports": []
+    },
+    "tests/verify-runner.mjs": {
+      "lines": 296,
+      "group": "tests",
+      "symbols": [
+        "assert",
+        "findChromeExecutable",
+        "parseCliArgs",
+        "reqPath",
+        "runVerification",
+        "startStaticServer"
+      ],
+      "imports": []
+    },
+    "tests/verify-status-hidden.py": {
+      "lines": 57,
+      "group": "tests",
+      "symbols": [
+        "QuietHandler"
+      ],
+      "imports": []
+    },
+    "tests/verify-ui.mjs": {
+      "lines": 521,
+      "group": "tests",
+      "symbols": [
+        "buildSampleCSV",
+        "findChromeExecutable",
+        "getTaipeiToday",
+        "mkTouch",
+        "runBrowserSuite",
+        "startStaticServer",
+        "verifyStaticArtifacts"
+      ],
+      "imports": [
+        "tests/verify-runner.mjs"
+      ]
+    }
+  },
+  "edges": [
+    {
+      "from": "tests/verify-ui.mjs",
+      "to": "tests/verify-runner.mjs",
+      "type": "EXTRACTED"
+    }
+  ]
+}

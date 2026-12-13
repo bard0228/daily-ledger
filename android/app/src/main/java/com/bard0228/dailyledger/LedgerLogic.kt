@@ -13,8 +13,9 @@ object LedgerLogic {
     private val DATE_REGEX = Regex("^\\d{4}-\\d{2}-\\d{2}$")
 
     val EXPENSE_CATEGORIES = listOf(
-        "食物", "交通", "治裝", "娛樂", "寵物",
-        "生活", "禮物", "繳費", "訂閱", "購物", "醫療"
+        "食物", "交通", "治裝", "娛樂",
+        "寵物", "生活", "禮物", "繳費",
+        "訂閱", "購物", "醫療", "其他"
     )
 
     val INCOME_CATEGORIES = listOf(

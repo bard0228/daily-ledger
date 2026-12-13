@@ -78,6 +78,12 @@ class LedgerLogicTest {
     }
 
     @Test
+    fun expenseCategories_includesOtherAndFitsFourColumnGrid() {
+        assertEquals(12, LedgerLogic.EXPENSE_CATEGORIES.size)
+        assertTrue(LedgerLogic.EXPENSE_CATEGORIES.contains("其他"))
+    }
+
+    @Test
     fun parseServerResponse_handlesOkAndUnauthorized() {
         val ok = LedgerLogic.parseServerResponse(200, """{"ok":true}""")
         assertTrue(ok.ok)
