@@ -110,11 +110,14 @@ function isItemAlreadyRecorded(sheet, yearMonth, itemName) {
  */
 function insertRecordByDate(sheet, newRow) {
   const targetDate = newRow[0];
-  const data = sheet.getDataRange().getValues();
-  let insertIndex = data.length + 1; // 預設放在最後一列下方
+  const lastRow = typeof sheet.getLastRow === "function" ? sheet.getLastRow() : 0;
+  const dateCol = lastRow > 0
+    ? sheet.getRange(1, 1, lastRow, 1).getValues()
+    : sheet.getDataRange().getValues();
+  let insertIndex = dateCol.length + 1;
 
-  for (let i = 1; i < data.length; i++) {
-    const rawDate = data[i][0];
+  for (let i = 1; i < dateCol.length; i++) {
+    const rawDate = dateCol[i][0];
     let rowDate = "";
     if (rawDate instanceof Date) {
       rowDate = Utilities.formatDate(rawDate, TIMEZONE, "yyyy-MM-dd");
@@ -123,7 +126,7 @@ function insertRecordByDate(sheet, newRow) {
     }
 
     if (rowDate && rowDate > targetDate) {
-      insertIndex = i + 1; // 找到第一個大於該日期的位置，插入其上方
+      insertIndex = i + 1;
       break;
     }
   }
@@ -205,12 +208,87 @@ function doGet() {
   return jsonResponse({ ok: true, service: "daily-ledger-ingest" });
 }
 
+function normalizeRecordPayload(rec, now) {
+  const dateInput = String(rec.date || "").trim();
+  const dateStr = /^\d{4}-\d{2}-\d{2}$/.test(dateInput)
+    ? dateInput
+    : Utilities.formatDate(now, TIMEZONE, "yyyy-MM-dd");
+
+  const flowRaw = String(rec.flowType || "支出").trim();
+  const flowType = (flowRaw === "收入" || flowRaw === "支出") ? flowRaw : "支出";
+  const category = String(rec.category || "").trim();
+  let subCategory = String(rec.subCategory || "").trim();
+  const itemName = String(rec.itemName || "").trim();
+  const amount = Number(rec.amount);
+
+  if (!category || !itemName || !Number.isFinite(amount) || amount <= 0) {
+    return null;
+  }
+
+  if (!subCategory && flowType === "支出" && category === "食物") {
+    subCategory = inferFoodSubCategory(now);
+  }
+
+  return [dateStr, flowType, category, subCategory, itemName, amount];
+}
+
+function formatCellDate(rawDate) {
+  if (rawDate instanceof Date) {
+    return Utilities.formatDate(rawDate, TIMEZONE, "yyyy-MM-dd");
+  }
+  if (rawDate) {
+    return String(rawDate).trim().slice(0, 10);
+  }
+  return "";
+}
+
+function findMatchingRowIndex(sheet, targetRow) {
+  if (!Array.isArray(targetRow) || targetRow.length < 6) return -1;
+  const tDate = String(targetRow[0] || "").trim().slice(0, 10);
+  const tFlow = String(targetRow[1] || "").trim();
+  const tCat = String(targetRow[2] || "").trim();
+  const tSub = String(targetRow[3] || "").trim();
+  const tName = String(targetRow[4] || "").trim();
+  const tAmt = Number(targetRow[5]);
+
+  const data = sheet.getDataRange().getValues();
+  for (let i = data.length - 1; i >= 1; i--) {
+    const r = data[i];
+    const rDate = formatCellDate(r[0]);
+    const rFlow = String(r[1] || "").trim();
+    const rCat = String(r[2] || "").trim();
+    const rSub = String(r[3] || "").trim();
+    const rName = String(r[4] || "").trim();
+    const rAmt = Number(r[5]);
+
+    if (
+      rDate === tDate &&
+      rFlow === tFlow &&
+      rCat === tCat &&
+      rSub === tSub &&
+      rName === tName &&
+      Math.abs(rAmt - tAmt) < 0.001
+    ) {
+      return i + 1;
+    }
+  }
+  return -1;
+}
+
 /**
  * 快速記帳 Web App 寫入端點
- * Payload: { token, date?, flowType?, category, subCategory?, itemName, amount }
+ * 支援單筆預設、action: "batch"、"update"、"delete"
  */
 function doPost(e) {
+  const lock = (typeof LockService !== "undefined" && LockService.getScriptLock)
+    ? LockService.getScriptLock()
+    : null;
+  let lockAcquired = false;
   try {
+    if (lock) {
+      lock.waitLock(15000);
+      lockAcquired = true;
+    }
     const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : "{}";
     const payload = JSON.parse(raw);
 
@@ -220,38 +298,84 @@ function doPost(e) {
       return jsonResponse({ ok: false, error: "UNAUTHORIZED" });
     }
 
-    const now = new Date();
-    const dateInput = String(payload.date || "").trim();
-    const dateStr = /^\d{4}-\d{2}-\d{2}$/.test(dateInput)
-      ? dateInput
-      : Utilities.formatDate(now, TIMEZONE, "yyyy-MM-dd");
-
-    const flowRaw = String(payload.flowType || "支出").trim();
-    const flowType = (flowRaw === "收入" || flowRaw === "支出") ? flowRaw : "支出";
-    const category = String(payload.category || "").trim();
-    let subCategory = String(payload.subCategory || "").trim();
-    const itemName = String(payload.itemName || "").trim();
-    const amount = Number(payload.amount);
-
-    if (!category || !itemName || !Number.isFinite(amount) || amount <= 0) {
-      return jsonResponse({ ok: false, error: "INVALID_PAYLOAD" });
-    }
-
-    if (!subCategory && flowType === "支出" && category === "食物") {
-      subCategory = inferFoodSubCategory(now);
-    }
-
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const ledgerSheet = ss.getSheetByName(LEDGER_SHEET_NAME);
     if (!ledgerSheet) {
       return jsonResponse({ ok: false, error: "SHEET_NOT_FOUND" });
     }
 
-    const newRow = [dateStr, flowType, category, subCategory, itemName, amount];
-    insertRecordByDate(ledgerSheet, newRow);
+    const now = new Date();
+    const action = String(payload.action || "insert").trim();
 
+    if (action === "batch") {
+      const records = Array.isArray(payload.records) ? payload.records : [];
+      if (records.length === 0) {
+        return jsonResponse({ ok: false, error: "INVALID_PAYLOAD" });
+      }
+      const normalizedRows = [];
+      for (let i = 0; i < records.length; i++) {
+        const row = normalizeRecordPayload(records[i] || {}, now);
+        if (!row) {
+          return jsonResponse({ ok: false, error: "INVALID_PAYLOAD" });
+        }
+        normalizedRows.push(row);
+      }
+      for (let i = 0; i < normalizedRows.length; i++) {
+        insertRecordByDate(ledgerSheet, normalizedRows[i]);
+      }
+      if (typeof SpreadsheetApp.flush === "function") SpreadsheetApp.flush();
+      return jsonResponse({ ok: true, count: normalizedRows.length, rows: normalizedRows });
+    }
+
+    if (action === "update") {
+      const oldRow = payload.oldRow;
+      const newRec = payload.newRow || {};
+      const normalizedNew = normalizeRecordPayload(newRec, now);
+      if (!Array.isArray(oldRow) || oldRow.length < 6 || !normalizedNew) {
+        return jsonResponse({ ok: false, error: "INVALID_PAYLOAD" });
+      }
+      const sheetRow = findMatchingRowIndex(ledgerSheet, oldRow);
+      if (sheetRow < 2) {
+        return jsonResponse({ ok: false, error: "RECORD_NOT_FOUND" });
+      }
+      const oldDate = String(oldRow[0] || "").trim().slice(0, 10);
+      if (normalizedNew[0] === oldDate) {
+        ledgerSheet.getRange(sheetRow, 1, 1, 6).setValues([normalizedNew]);
+      } else {
+        ledgerSheet.deleteRow(sheetRow);
+        insertRecordByDate(ledgerSheet, normalizedNew);
+      }
+      if (typeof SpreadsheetApp.flush === "function") SpreadsheetApp.flush();
+      return jsonResponse({ ok: true, row: normalizedNew });
+    }
+
+    if (action === "delete") {
+      const targetRow = payload.row;
+      if (!Array.isArray(targetRow) || targetRow.length < 6) {
+        return jsonResponse({ ok: false, error: "INVALID_PAYLOAD" });
+      }
+      const sheetRow = findMatchingRowIndex(ledgerSheet, targetRow);
+      if (sheetRow < 2) {
+        return jsonResponse({ ok: false, error: "RECORD_NOT_FOUND" });
+      }
+      ledgerSheet.deleteRow(sheetRow);
+      if (typeof SpreadsheetApp.flush === "function") SpreadsheetApp.flush();
+      return jsonResponse({ ok: true });
+    }
+
+    const newRow = normalizeRecordPayload(payload, now);
+    if (!newRow) {
+      return jsonResponse({ ok: false, error: "INVALID_PAYLOAD" });
+    }
+
+    insertRecordByDate(ledgerSheet, newRow);
+    if (typeof SpreadsheetApp.flush === "function") SpreadsheetApp.flush();
     return jsonResponse({ ok: true, row: newRow });
   } catch (err) {
     return jsonResponse({ ok: false, error: String(err && err.message ? err.message : err) });
+  } finally {
+    if (lockAcquired && lock) {
+      try { lock.releaseLock(); } catch (_) {}
+    }
   }
 }

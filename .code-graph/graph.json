@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-13 22:54:55 (Asia/Taipei)",
+  "generated_at": "2026-12-14 21:14:10 (Asia/Taipei)",
   "root": "daily-ledger",
   "stats": {
-    "files": 18,
+    "files": 23,
     "edges": 1,
     "communities": 3
   },
@@ -29,43 +29,43 @@
       "file": "android/app/src/main/java/com/bard0228/dailyledger/QuickEntryActivity.kt",
       "in_degree": 0,
       "out_degree": 0,
-      "lines": 373
+      "lines": 657
+    },
+    {
+      "file": "android/app/src/main/java/com/bard0228/dailyledger/LiquidDialogs.kt",
+      "in_degree": 0,
+      "out_degree": 0,
+      "lines": 638
+    },
+    {
+      "file": "android/app/src/main/java/com/bard0228/dailyledger/LedgerLogic.kt",
+      "in_degree": 0,
+      "out_degree": 0,
+      "lines": 511
+    },
+    {
+      "file": "android/app/src/main/java/com/bard0228/dailyledger/MainActivity.kt",
+      "in_degree": 0,
+      "out_degree": 0,
+      "lines": 463
+    },
+    {
+      "file": "android/app/src/main/java/com/bard0228/dailyledger/ReceiptAiClient.kt",
+      "in_degree": 0,
+      "out_degree": 0,
+      "lines": 346
+    },
+    {
+      "file": "android/app/src/test/java/com/bard0228/dailyledger/LedgerLogicTest.kt",
+      "in_degree": 0,
+      "out_degree": 0,
+      "lines": 253
     },
     {
       "file": "android/app/src/main/java/com/bard0228/dailyledger/LiquidDatePickerDialog.kt",
       "in_degree": 0,
       "out_degree": 0,
       "lines": 231
-    },
-    {
-      "file": "android/app/src/main/java/com/bard0228/dailyledger/LedgerLogic.kt",
-      "in_degree": 0,
-      "out_degree": 0,
-      "lines": 143
-    },
-    {
-      "file": "android/app/src/main/java/com/bard0228/dailyledger/MainActivity.kt",
-      "in_degree": 0,
-      "out_degree": 0,
-      "lines": 106
-    },
-    {
-      "file": "android/app/src/test/java/com/bard0228/dailyledger/LedgerLogicTest.kt",
-      "in_degree": 0,
-      "out_degree": 0,
-      "lines": 95
-    },
-    {
-      "file": "tests/verify-codegs.mjs",
-      "in_degree": 0,
-      "out_degree": 0,
-      "lines": 95
-    },
-    {
-      "file": "android-overscroll.js",
-      "in_degree": 0,
-      "out_degree": 0,
-      "lines": 71
     }
   ],
   "communities": {
@@ -82,12 +82,17 @@
       "android/app/src/main/java/com/bard0228/dailyledger/LedgerPrefs.kt",
       "android/app/src/main/java/com/bard0228/dailyledger/LedgerTileService.kt",
       "android/app/src/main/java/com/bard0228/dailyledger/LiquidDatePickerDialog.kt",
+      "android/app/src/main/java/com/bard0228/dailyledger/LiquidDialogs.kt",
       "android/app/src/main/java/com/bard0228/dailyledger/MainActivity.kt",
       "android/app/src/main/java/com/bard0228/dailyledger/PersistentNotificationHelper.kt",
       "android/app/src/main/java/com/bard0228/dailyledger/QuickEntryActivity.kt",
+      "android/app/src/main/java/com/bard0228/dailyledger/ReceiptAiClient.kt",
+      "android/app/src/main/java/com/bard0228/dailyledger/ReceiptBackgroundWorker.kt",
+      "android/app/src/main/java/com/bard0228/dailyledger/RecentLedgerStore.kt",
       "android/app/src/test/java/com/bard0228/dailyledger/LedgerLogicTest.kt"
     ],
     "tests": [
+      "tests/verify-codegs-v2.mjs",
       "tests/verify-codegs.mjs",
       "tests/verify-runner.mjs",
       "tests/verify-status-hidden.py",
@@ -125,25 +130,43 @@
       "imports": []
     },
     "android/app/src/main/java/com/bard0228/dailyledger/LedgerApiClient.kt": {
-      "lines": 61,
+      "lines": 127,
       "group": "android",
       "symbols": [
         "LedgerApiClient",
+        "postBatchWithFallback",
         "postEntry",
+        "postEntryOnce",
         "readStream"
       ],
       "imports": []
     },
     "android/app/src/main/java/com/bard0228/dailyledger/LedgerLogic.kt": {
-      "lines": 143,
+      "lines": 511,
       "group": "android",
       "symbols": [
+        "AiParseResult",
         "ApiResult",
         "LedgerLogic",
+        "LocalLedgerRecord",
+        "ParsedEntry",
+        "QuickParseResult",
+        "RowSnapshot",
         "ValidationResult",
+        "buildBatchPayloadJson",
+        "buildDeletePayloadJson",
         "buildPayloadJson",
+        "buildUpdatePayloadJson",
+        "entryToRecordJson",
+        "extractJsonSubstring",
+        "formatAmountText",
         "inferFoodSubCategoryTaipei",
+        "normalizeAiObject",
+        "parseAiReceiptResponse",
+        "parseQuickInput",
         "parseServerResponse",
+        "pruneExpiredRecords",
+        "toJsonArray",
         "todayTaipei",
         "validateEntry",
         "yesterdayTaipei"
@@ -151,12 +174,19 @@
       "imports": []
     },
     "android/app/src/main/java/com/bard0228/dailyledger/LedgerPrefs.kt": {
-      "lines": 38,
+      "lines": 104,
       "group": "android",
       "symbols": [
         "LedgerPrefs",
+        "getActiveAiApiKey",
+        "getAiProvider",
         "getApiToken",
+        "getGeminiApiKey",
+        "getGeminiModel",
+        "getOpenRouterApiKey",
+        "getThinkingLevel",
         "getWebAppUrl",
+        "isAiConfigured",
         "isConfigured",
         "isPersistentNotificationEnabled",
         "saveConfig"
@@ -184,13 +214,40 @@
       ],
       "imports": []
     },
+    "android/app/src/main/java/com/bard0228/dailyledger/LiquidDialogs.kt": {
+      "lines": 638,
+      "group": "android",
+      "symbols": [
+        "LiquidDeleteRecordDialog",
+        "LiquidEditRecordDialog",
+        "LiquidReceiptDialog",
+        "attachLiquidDialogMotion",
+        "dp",
+        "makeGlassButton",
+        "rebuildCats",
+        "refreshCatStyles",
+        "refreshChips",
+        "updateSwitchUi"
+      ],
+      "imports": []
+    },
     "android/app/src/main/java/com/bard0228/dailyledger/MainActivity.kt": {
-      "lines": 106,
+      "lines": 463,
       "group": "android",
       "symbols": [
         "MainActivity",
+        "confirmDeleteRecord",
         "onCreate",
-        "saveAndSync"
+        "onDestroy",
+        "onNewIntent",
+        "onResume",
+        "openEditDialog",
+        "refreshRecentRecords",
+        "saveAndSync",
+        "styleChip",
+        "testAiConnection",
+        "updateProviderUi",
+        "updateThinkingUi"
       ],
       "imports": []
     },
@@ -204,17 +261,23 @@
       "imports": []
     },
     "android/app/src/main/java/com/bard0228/dailyledger/QuickEntryActivity.kt": {
-      "lines": 373,
+      "lines": 657,
       "group": "android",
       "symbols": [
         "QuickEntryActivity",
         "animateOutAndFinish",
+        "encodeResizedJpegBase64",
+        "handleQuickParse",
+        "launchCamera",
         "onBackPressed",
         "onCreate",
         "onDestroy",
         "openLiquidDatePicker",
+        "openReceiptSourceDialog",
+        "processReceiptUri",
         "rebuildCategoryGrid",
         "refreshCategorySelection",
+        "setBusyState",
         "showError",
         "submitEntry",
         "updateFlowSwitchUi",
@@ -222,15 +285,61 @@
       ],
       "imports": []
     },
+    "android/app/src/main/java/com/bard0228/dailyledger/ReceiptAiClient.kt": {
+      "lines": 346,
+      "group": "android",
+      "symbols": [
+        "ConnectionTestResult",
+        "ReceiptAiClient",
+        "analyzeReceipt",
+        "buildReceiptPrompt",
+        "callGemini",
+        "callOpenRouter",
+        "readStream",
+        "sendGeminiRequest",
+        "sendOpenRouterRequest",
+        "testConnection"
+      ],
+      "imports": []
+    },
+    "android/app/src/main/java/com/bard0228/dailyledger/ReceiptBackgroundWorker.kt": {
+      "lines": 101,
+      "group": "android",
+      "symbols": [
+        "ReceiptBackgroundWorker",
+        "enqueueReceipt",
+        "notifyResult"
+      ],
+      "imports": []
+    },
+    "android/app/src/main/java/com/bard0228/dailyledger/RecentLedgerStore.kt": {
+      "lines": 145,
+      "group": "android",
+      "symbols": [
+        "RecentLedgerStore",
+        "addEntries",
+        "getRecords",
+        "removeRecord",
+        "saveRecords",
+        "updateRecord"
+      ],
+      "imports": []
+    },
     "android/app/src/test/java/com/bard0228/dailyledger/LedgerLogicTest.kt": {
-      "lines": 95,
+      "lines": 253,
       "group": "android",
       "symbols": [
         "LedgerLogicTest",
+        "buildBatchUpdateDeletePayloads_formatCorrectly",
         "buildPayloadJson_infersFoodSubCategoryWhenBlank",
         "expenseCategories_includesOtherAndFitsFourColumnGrid",
         "inferFoodSubCategory_usesTaipeiTime",
+        "parseAiReceiptResponse_handlesMarkdownFenceAndNormalizesCategories",
+        "parseQuickInput_parsesSingleAndMultipleEntries",
+        "parseQuickInput_supportsAnyOrderOfCategoryItemAmount",
         "parseServerResponse_handlesOkAndUnauthorized",
+        "pruneExpiredRecords_keepsMultipleSameBatchRecords",
+        "pruneExpiredRecords_keepsOnlyWithin24Hours",
         "validateEntry_defaultsBlankDateToTodayTaipei",
         "validateEntry_respectsExplicitDateAndRejectsInvalidAmount"
       ],
@@ -245,6 +354,12 @@
     "sw.js": {
       "lines": 42,
       "group": "(root)",
+      "symbols": [],
+      "imports": []
+    },
+    "tests/verify-codegs-v2.mjs": {
+      "lines": 152,
+      "group": "tests",
       "symbols": [],
       "imports": []
     },

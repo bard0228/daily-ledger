@@ -8,6 +8,27 @@ import java.net.URL
 
 object LedgerApiClient {
     fun postEntry(webAppUrl: String, payloadJson: String): LedgerLogic.ApiResult {
+        var lastResult = LedgerLogic.ApiResult(false, "連線失敗")
+        for (attempt in 1..3) {
+            lastResult = postEntryOnce(webAppUrl, payloadJson)
+            if (lastResult.ok) return lastResult
+            val transient = lastResult.message.contains("無法正常運作") ||
+                lastResult.message.contains("Service Spreadsheets failed", ignoreCase = true) ||
+                lastResult.message.contains("HTTP 5") ||
+                lastResult.message.contains("連線失敗")
+            if (!transient || attempt == 3) {
+                return lastResult
+            }
+            try {
+                Thread.sleep(700L * attempt)
+            } catch (_: InterruptedException) {
+                return lastResult
+            }
+        }
+        return lastResult
+    }
+
+    private fun postEntryOnce(webAppUrl: String, payloadJson: String): LedgerLogic.ApiResult {
         var conn: HttpURLConnection? = null
         return try {
             val url = URL(webAppUrl)
@@ -51,6 +72,51 @@ object LedgerApiClient {
         } finally {
             conn?.disconnect()
         }
+    }
+
+    fun postBatchWithFallback(
+        webAppUrl: String,
+        token: String,
+        entries: List<LedgerLogic.ParsedEntry>
+    ): LedgerLogic.ApiResult {
+        if (entries.isEmpty()) {
+            return LedgerLogic.ApiResult(false, "沒有可寫入的項目")
+        }
+        if (entries.size == 1) {
+            val e = entries[0]
+            val singlePayload = LedgerLogic.buildPayloadJson(
+                token = token,
+                date = e.date,
+                flowType = e.flowType,
+                category = e.category,
+                subCategory = e.subCategory,
+                itemName = e.itemName,
+                amount = e.amount
+            )
+            return postEntry(webAppUrl, singlePayload)
+        }
+
+        val batchPayload = LedgerLogic.buildBatchPayloadJson(token, entries)
+        val batchRes = postEntry(webAppUrl, batchPayload)
+        if (batchRes.ok || batchRes.message.contains("Token")) {
+            return batchRes
+        }
+
+        // Fallback if Apps Script hasn't been redeployed with batch support yet
+        for (e in entries) {
+            val singlePayload = LedgerLogic.buildPayloadJson(
+                token = token,
+                date = e.date,
+                flowType = e.flowType,
+                category = e.category,
+                subCategory = e.subCategory,
+                itemName = e.itemName,
+                amount = e.amount
+            )
+            val res = postEntry(webAppUrl, singlePayload)
+            if (!res.ok) return res
+        }
+        return LedgerLogic.ApiResult(true, "已成功寫入 ${entries.size} 筆至雲端記帳本")
     }
 
     private fun readStream(conn: HttpURLConnection): String {
