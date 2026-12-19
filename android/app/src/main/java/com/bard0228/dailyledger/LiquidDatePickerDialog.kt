@@ -32,6 +32,14 @@ class LiquidDatePickerDialog(
         requestWindowFeature(Window.FEATURE_NO_TITLE)
         window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         window?.setDimAmount(0.32f)
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+            window?.let { w ->
+                w.addFlags(android.view.WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+                val lp = w.attributes
+                lp.blurBehindRadius = 52
+                w.attributes = lp
+            }
+        }
 
         val density = context.resources.displayMetrics.density
         fun dp(v: Int): Int = (v * density).toInt()

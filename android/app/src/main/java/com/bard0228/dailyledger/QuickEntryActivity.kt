@@ -375,34 +375,20 @@ class QuickEntryActivity : AppCompatActivity() {
             return
         }
 
-        // Multiple entries: direct batch write
+        // Multiple entries: enqueue background batch write and close immediately
         if (!LedgerPrefs.isConfigured(this)) {
             showError("請先至「日常記帳本」App 設定 Web App 網址與 API Token")
             return
         }
 
-        setBusyState(true, "快打批次入帳中…")
-        val webAppUrl = LedgerPrefs.getWebAppUrl(this)
-        val token = LedgerPrefs.getApiToken(this)
-
-        executor.execute {
-            val res = LedgerApiClient.postBatchWithFallback(webAppUrl, token, parsed.entries)
-            runOnUiThread {
-                setBusyState(false)
-                if (res.ok) {
-                    RecentLedgerStore.addEntries(this, "快打", parsed.entries)
-                    etQuickInput.setText("")
-                    Toast.makeText(
-                        this,
-                        "快打已入帳 ${parsed.entries.size} 筆",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                    animateOutAndFinish()
-                } else {
-                    showError(res.message)
-                }
-            }
-        }
+        ReceiptBackgroundWorker.enqueueEntries(this, "快打", parsed.entries)
+        etQuickInput.setText("")
+        Toast.makeText(
+            this,
+            "快打 ${parsed.entries.size} 筆已送出背景寫入",
+            Toast.LENGTH_SHORT
+        ).show()
+        animateOutAndFinish()
     }
 
     private fun animateOutAndFinish() {
@@ -588,14 +574,7 @@ class QuickEntryActivity : AppCompatActivity() {
         }
 
         showError(null)
-        setBusyState(true)
-        if (keepOpen) {
-            btnSaveAndNew.text = "寫入中…"
-        } else {
-            btnSubmit.text = "寫入中…"
-        }
 
-        val webAppUrl = LedgerPrefs.getWebAppUrl(this)
         val cleanItem = itemName.trim()
         val cleanSub = subCat.trim()
         val sourceLabel = if (etQuickInput.text.toString().isNotBlank()) "快打" else "手key"
@@ -607,46 +586,28 @@ class QuickEntryActivity : AppCompatActivity() {
             itemName = cleanItem,
             amount = validation.amountValue
         )
-        val payload = LedgerLogic.buildPayloadJson(
-            token = LedgerPrefs.getApiToken(this),
-            date = entry.date,
-            flowType = entry.flowType,
-            category = entry.category,
-            subCategory = entry.subCategory,
-            itemName = entry.itemName,
-            amount = entry.amount
-        )
 
-        executor.execute {
-            val result = LedgerApiClient.postEntry(webAppUrl, payload)
-            runOnUiThread {
-                setBusyState(false)
-                if (result.ok) {
-                    RecentLedgerStore.addEntries(this, sourceLabel, listOf(entry))
-                    sessionSavedCount++
-                    if (keepOpen) {
-                        etItemName.setText("")
-                        etAmount.setText("")
-                        etSubCategory.setText("")
-                        etQuickInput.setText("")
-                        etItemName.requestFocus()
-                        Toast.makeText(
-                            this,
-                            "已記第 $sessionSavedCount 筆：${entry.category}、$cleanItem、${LedgerLogic.formatAmountText(entry.amount)}元",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    } else {
-                        Toast.makeText(
-                            this,
-                            "記好了：${entry.date}、${entry.category}、$cleanItem、${LedgerLogic.formatAmountText(entry.amount)}元",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                        animateOutAndFinish()
-                    }
-                } else {
-                    showError(result.message)
-                }
-            }
+        ReceiptBackgroundWorker.enqueueEntries(this, sourceLabel, listOf(entry))
+        sessionSavedCount++
+
+        if (keepOpen) {
+            etItemName.setText("")
+            etAmount.setText("")
+            etSubCategory.setText("")
+            etQuickInput.setText("")
+            etItemName.requestFocus()
+            Toast.makeText(
+                this,
+                "已送出第 $sessionSavedCount 筆背景寫入：${entry.category}、$cleanItem",
+                Toast.LENGTH_SHORT
+            ).show()
+        } else {
+            Toast.makeText(
+                this,
+                "已送出背景寫入：${entry.category}、$cleanItem、${LedgerLogic.formatAmountText(entry.amount)}元",
+                Toast.LENGTH_SHORT
+            ).show()
+            animateOutAndFinish()
         }
     }
 

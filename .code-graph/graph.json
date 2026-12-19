@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19 19:47:11 (Asia/Taipei)",
+  "generated_at": "2026-12-19 20:15:25 (Asia/Taipei)",
   "root": "daily-ledger",
   "stats": {
     "files": 25,
@@ -26,16 +26,16 @@
       "lines": 1520
     },
     {
-      "file": "android/app/src/main/java/com/bard0228/dailyledger/QuickEntryActivity.kt",
-      "in_degree": 0,
-      "out_degree": 0,
-      "lines": 657
-    },
-    {
       "file": "android/app/src/main/java/com/bard0228/dailyledger/LiquidDialogs.kt",
       "in_degree": 0,
       "out_degree": 0,
-      "lines": 638
+      "lines": 648
+    },
+    {
+      "file": "android/app/src/main/java/com/bard0228/dailyledger/QuickEntryActivity.kt",
+      "in_degree": 0,
+      "out_degree": 0,
+      "lines": 618
     },
     {
       "file": "android/app/src/main/java/com/bard0228/dailyledger/MainActivity.kt",
@@ -65,7 +65,7 @@
       "file": "android/app/src/main/java/com/bard0228/dailyledger/LiquidDatePickerDialog.kt",
       "in_degree": 0,
       "out_degree": 0,
-      "lines": 231
+      "lines": 239
     }
   ],
   "communities": {
@@ -207,7 +207,7 @@
       "imports": []
     },
     "android/app/src/main/java/com/bard0228/dailyledger/LiquidDatePickerDialog.kt": {
-      "lines": 231,
+      "lines": 239,
       "group": "android",
       "symbols": [
         "LiquidDatePickerDialog",
@@ -218,7 +218,7 @@
       "imports": []
     },
     "android/app/src/main/java/com/bard0228/dailyledger/LiquidDialogs.kt": {
-      "lines": 638,
+      "lines": 648,
       "group": "android",
       "symbols": [
         "LiquidDeleteRecordDialog",
@@ -265,7 +265,7 @@
       "imports": []
     },
     "android/app/src/main/java/com/bard0228/dailyledger/QuickEntryActivity.kt": {
-      "lines": 657,
+      "lines": 618,
       "group": "android",
       "symbols": [
         "QuickEntryActivity",
@@ -308,10 +308,11 @@
       "imports": []
     },
     "android/app/src/main/java/com/bard0228/dailyledger/ReceiptBackgroundWorker.kt": {
-      "lines": 101,
+      "lines": 133,
       "group": "android",
       "symbols": [
         "ReceiptBackgroundWorker",
+        "enqueueEntries",
         "enqueueReceipt",
         "notifyResult"
       ],

@@ -5,11 +5,13 @@ import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.text.InputType
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.Window
+import android.view.WindowManager
 import android.view.animation.OvershootInterpolator
 import android.widget.EditText
 import android.widget.FrameLayout
@@ -21,10 +23,18 @@ import android.widget.Toast
 import java.time.LocalDate
 
 private fun attachLiquidDialogMotion(dialog: Dialog, card: View, density: Float) {
-    dialog.window?.setLayout(
-        (dialog.context.resources.displayMetrics.widthPixels - (32 * density).toInt()),
-        ViewGroup.LayoutParams.WRAP_CONTENT
-    )
+    dialog.window?.let { w ->
+        w.setLayout(
+            (dialog.context.resources.displayMetrics.widthPixels - (32 * density).toInt()),
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            w.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+            val lp = w.attributes
+            lp.blurBehindRadius = 52
+            w.attributes = lp
+        }
+    }
     card.alpha = 0f
     card.scaleX = 0.92f
     card.scaleY = 0.92f
