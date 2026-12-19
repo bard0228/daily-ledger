@@ -9,7 +9,9 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.View
+import android.view.inputmethod.EditorInfo
 import android.widget.ArrayAdapter
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -43,11 +45,17 @@ class MainActivity : AppCompatActivity() {
     private lateinit var etGeminiApiKey: EditText
     private lateinit var etGeminiModel: EditText
     private lateinit var etOpenRouterApiKey: EditText
+    private lateinit var layoutThinkingClampNotice: View
+    private lateinit var tvThinkingClampNotice: TextView
+    private lateinit var btnRestoreDesiredTier: TextView
 
     private lateinit var chipThinkOff: TextView
+    private lateinit var chipThinkMinimal: TextView
     private lateinit var chipThinkLow: TextView
     private lateinit var chipThinkMedium: TextView
     private lateinit var chipThinkHigh: TextView
+    private lateinit var chipThinkXhigh: TextView
+    private lateinit var etThinkingLevel: EditText
 
     private lateinit var btnTestAiConnection: MaterialButton
     private lateinit var tvAiTestStatus: TextView
@@ -58,7 +66,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var recentRecordsContainer: LinearLayout
 
     private var selectedProvider = LedgerPrefs.PROVIDER_GEMINI
-    private var selectedThinking = "LOW"
+    private var desiredThinking = ThinkingConfig.DEFAULT_TIER
+    private var effectiveThinking = ThinkingConfig.DEFAULT_TIER
 
     private val requestNotifPermission = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -99,11 +108,17 @@ class MainActivity : AppCompatActivity() {
         etGeminiApiKey = findViewById(R.id.etGeminiApiKey)
         etGeminiModel = findViewById(R.id.etGeminiModel)
         etOpenRouterApiKey = findViewById(R.id.etOpenRouterApiKey)
+        layoutThinkingClampNotice = findViewById(R.id.layoutThinkingClampNotice)
+        tvThinkingClampNotice = findViewById(R.id.tvThinkingClampNotice)
+        btnRestoreDesiredTier = findViewById(R.id.btnRestoreDesiredTier)
 
         chipThinkOff = findViewById(R.id.chipThinkOff)
+        chipThinkMinimal = findViewById(R.id.chipThinkMinimal)
         chipThinkLow = findViewById(R.id.chipThinkLow)
         chipThinkMedium = findViewById(R.id.chipThinkMedium)
         chipThinkHigh = findViewById(R.id.chipThinkHigh)
+        chipThinkXhigh = findViewById(R.id.chipThinkXhigh)
+        etThinkingLevel = findViewById(R.id.etThinkingLevel)
 
         btnTestAiConnection = findViewById(R.id.btnTestAiConnection)
         tvAiTestStatus = findViewById(R.id.tvAiTestStatus)
@@ -121,31 +136,81 @@ class MainActivity : AppCompatActivity() {
         etGeminiApiKey.setText(LedgerPrefs.getGeminiApiKey(this))
         etGeminiModel.setText(LedgerPrefs.getGeminiModel(this))
         etOpenRouterApiKey.setText(LedgerPrefs.getOpenRouterApiKey(this))
-        selectedThinking = LedgerPrefs.getThinkingLevel(this)
+        desiredThinking = LedgerPrefs.getDesiredThinkingLevel(this)
+        effectiveThinking = LedgerPrefs.getThinkingLevel(this)
 
         updateProviderUi()
-        updateThinkingUi()
+        applyThinkingClamp()
 
         chipProviderGemini.setOnClickListener {
             selectedProvider = LedgerPrefs.PROVIDER_GEMINI
             updateProviderUi()
+            applyThinkingClamp()
         }
         chipProviderOpenRouter.setOnClickListener {
             selectedProvider = LedgerPrefs.PROVIDER_OPENROUTER
             updateProviderUi()
+            applyThinkingClamp()
+        }
+
+        etGeminiModel.setOnFocusChangeListener { _, hasFocus ->
+            if (!hasFocus) {
+                applyThinkingClamp()
+            }
+        }
+        etGeminiModel.setOnEditorActionListener { _, actionId, event ->
+            val isEnter = actionId == EditorInfo.IME_ACTION_DONE ||
+                (event != null && event.keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_DOWN)
+            if (isEnter) {
+                applyThinkingClamp()
+                etGeminiModel.clearFocus()
+                true
+            } else {
+                false
+            }
+        }
+
+        btnRestoreDesiredTier.setOnClickListener {
+            effectiveThinking = desiredThinking
+            etThinkingLevel.setText(desiredThinking)
+            updateThinkingUi()
+            layoutThinkingClampNotice.visibility = View.VISIBLE
+            tvThinkingClampNotice.text = "已恢復期望檔位：$desiredThinking（送出前仍會依模型檢核）"
+            btnRestoreDesiredTier.visibility = View.GONE
         }
 
         listOf(
-            chipThinkOff to "OFF",
-            chipThinkLow to "LOW",
-            chipThinkMedium to "MEDIUM",
-            chipThinkHigh to "HIGH"
+            chipThinkOff to ThinkingConfig.TIER_OFF,
+            chipThinkMinimal to "minimal",
+            chipThinkLow to "low",
+            chipThinkMedium to "medium",
+            chipThinkHigh to "high",
+            chipThinkXhigh to "xhigh"
         ).forEach { (chip, level) ->
             chip.setOnClickListener {
-                selectedThinking = level
-                updateThinkingUi()
+                desiredThinking = ThinkingConfig.normalizeTier(level)
+                applyThinkingClamp()
             }
             DropletPressHelper.attach(chip)
+        }
+
+        etThinkingLevel.setOnFocusChangeListener { _, hasFocus ->
+            if (!hasFocus) {
+                desiredThinking = ThinkingConfig.normalizeTier(etThinkingLevel.text.toString())
+                applyThinkingClamp()
+            }
+        }
+        etThinkingLevel.setOnEditorActionListener { _, actionId, event ->
+            val isEnter = actionId == EditorInfo.IME_ACTION_DONE ||
+                (event != null && event.keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_DOWN)
+            if (isEnter) {
+                desiredThinking = ThinkingConfig.normalizeTier(etThinkingLevel.text.toString())
+                applyThinkingClamp()
+                etThinkingLevel.clearFocus()
+                true
+            } else {
+                false
+            }
         }
 
         val btnSave = findViewById<MaterialButton>(R.id.btnSave)
@@ -154,6 +219,7 @@ class MainActivity : AppCompatActivity() {
 
         DropletPressHelper.attach(chipProviderGemini)
         DropletPressHelper.attach(chipProviderOpenRouter)
+        DropletPressHelper.attach(btnRestoreDesiredTier)
         DropletPressHelper.attach(btnTestAiConnection)
         DropletPressHelper.attach(btnSave)
         DropletPressHelper.attach(btnOpenQuickEntry)
@@ -213,11 +279,46 @@ class MainActivity : AppCompatActivity() {
         styleChip(chipProviderOpenRouter, !isGemini)
     }
 
+    private fun applyThinkingClamp() {
+        if (selectedProvider == LedgerPrefs.PROVIDER_OPENROUTER) {
+            effectiveThinking = ThinkingConfig.normalizeTier(desiredThinking)
+            layoutThinkingClampNotice.visibility = View.GONE
+            btnRestoreDesiredTier.visibility = View.GONE
+            updateThinkingUi()
+            return
+        }
+
+        val model = etGeminiModel.text.toString().trim().ifEmpty { LedgerPrefs.DEFAULT_GEMINI_MODEL }
+        val result = ThinkingConfig.clampThinkingTier(model, desiredThinking)
+        desiredThinking = result.desiredTier
+        effectiveThinking = result.effectiveTier
+        updateThinkingUi()
+
+        if (result.message != null) {
+            layoutThinkingClampNotice.visibility = View.VISIBLE
+            tvThinkingClampNotice.text = result.message
+            tvThinkingClampNotice.setTextColor(
+                Color.parseColor(if (result.adjusted) "#B45309" else "#64748B")
+            )
+            btnRestoreDesiredTier.visibility = if (result.adjusted) View.VISIBLE else View.GONE
+        } else {
+            layoutThinkingClampNotice.visibility = View.GONE
+            btnRestoreDesiredTier.visibility = View.GONE
+        }
+    }
+
     private fun updateThinkingUi() {
-        styleChip(chipThinkOff, selectedThinking == "OFF")
-        styleChip(chipThinkLow, selectedThinking == "LOW")
-        styleChip(chipThinkMedium, selectedThinking == "MEDIUM")
-        styleChip(chipThinkHigh, selectedThinking == "HIGH")
+        styleChip(chipThinkOff, effectiveThinking == ThinkingConfig.TIER_OFF)
+        styleChip(chipThinkMinimal, effectiveThinking == "minimal")
+        styleChip(chipThinkLow, effectiveThinking == "low")
+        styleChip(chipThinkMedium, effectiveThinking == "medium")
+        styleChip(chipThinkHigh, effectiveThinking == "high")
+        styleChip(chipThinkXhigh, effectiveThinking == "xhigh")
+
+        if (etThinkingLevel.text.toString() != effectiveThinking) {
+            etThinkingLevel.setText(effectiveThinking)
+            etThinkingLevel.setSelection(effectiveThinking.length)
+        }
     }
 
     private fun styleChip(tv: TextView, selected: Boolean) {
@@ -231,6 +332,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun testAiConnection() {
+        if (etThinkingLevel.hasFocus()) {
+            desiredThinking = ThinkingConfig.normalizeTier(etThinkingLevel.text.toString())
+        }
+        applyThinkingClamp()
+
         val apiKey = if (selectedProvider == LedgerPrefs.PROVIDER_OPENROUTER) {
             etOpenRouterApiKey.text.toString().trim()
         } else {
@@ -247,7 +353,7 @@ class MainActivity : AppCompatActivity() {
                 provider = selectedProvider,
                 apiKey = apiKey,
                 geminiModel = geminiModel,
-                thinkingLevel = selectedThinking
+                thinkingLevel = effectiveThinking
             )
             runOnUiThread {
                 btnTestAiConnection.isEnabled = true
@@ -260,6 +366,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun saveAndSync() {
+        if (etThinkingLevel.hasFocus()) {
+            desiredThinking = ThinkingConfig.normalizeTier(etThinkingLevel.text.toString())
+        }
+        applyThinkingClamp()
+
         val url = etWebAppUrl.text.toString().trim()
         val token = etApiToken.text.toString().trim()
         if (url.isNotEmpty() && !url.startsWith("https://")) {
@@ -279,7 +390,8 @@ class MainActivity : AppCompatActivity() {
             geminiApiKey = geminiKey,
             geminiModel = geminiModel,
             openRouterApiKey = openRouterKey,
-            thinkingLevel = selectedThinking
+            thinkingLevel = effectiveThinking,
+            desiredThinkingLevel = desiredThinking
         )
         PersistentNotificationHelper.sync(this)
         Toast.makeText(this, "設定已儲存", Toast.LENGTH_SHORT).show()

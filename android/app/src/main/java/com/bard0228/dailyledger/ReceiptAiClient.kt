@@ -136,6 +136,40 @@ $modeInstruction
         """.trimIndent()
     }
 
+    internal fun buildGeminiRequestBody(
+        model: String,
+        thinkingLevel: String,
+        prompt: String,
+        imageBase64: String?,
+        mimeType: String?,
+        includeThinking: Boolean
+    ): JSONObject {
+        val parts = JSONArray().apply {
+            put(JSONObject().put("text", prompt))
+            if (!imageBase64.isNullOrBlank() && !mimeType.isNullOrBlank()) {
+                put(
+                    JSONObject().put(
+                        "inlineData",
+                        JSONObject()
+                            .put("mimeType", mimeType)
+                            .put("data", imageBase64)
+                    )
+                )
+            }
+        }
+        return JSONObject().apply {
+            put("contents", JSONArray().put(JSONObject().put("parts", parts)))
+            val genConfig = JSONObject().put("temperature", 0.1)
+            if (includeThinking) {
+                val clamped = ThinkingConfig.clampThinkingTier(model, thinkingLevel)
+                if (ThinkingConfig.isThinkingEnabled(clamped.effectiveTier)) {
+                    genConfig.put("thinkingConfig", JSONObject().put("thinkingLevel", clamped.effectiveTier))
+                }
+            }
+            put("generationConfig", genConfig)
+        }
+    }
+
     private fun callGemini(
         apiKey: String,
         model: String,
@@ -144,18 +178,38 @@ $modeInstruction
         imageBase64: String?,
         mimeType: String?
     ): Pair<Boolean, String> {
-        val encodedModel = URLEncoder.encode(model, "UTF-8")
+        val clamped = ThinkingConfig.clampThinkingTier(model, thinkingLevel)
+        val effectiveModel = clamped.normalizedModel.ifEmpty { LedgerPrefs.DEFAULT_GEMINI_MODEL }
+        val encodedModel = URLEncoder.encode(effectiveModel, "UTF-8")
         val endpoint = "https://generativelanguage.googleapis.com/v1beta/models/$encodedModel:generateContent?key=${URLEncoder.encode(apiKey, "UTF-8")}"
+        val thinkingEnabled = ThinkingConfig.isThinkingEnabled(clamped.effectiveTier)
 
-        val firstAttempt = sendGeminiRequest(endpoint, thinkingLevel, prompt, imageBase64, mimeType, includeThinking = thinkingLevel != "OFF")
-        if (!firstAttempt.first && thinkingLevel != "OFF" && firstAttempt.second.contains("thinking", ignoreCase = true)) {
-            return sendGeminiRequest(endpoint, "OFF", prompt, imageBase64, mimeType, includeThinking = false)
+        val firstAttempt = sendGeminiRequest(
+            endpoint = endpoint,
+            model = effectiveModel,
+            thinkingLevel = clamped.effectiveTier,
+            prompt = prompt,
+            imageBase64 = imageBase64,
+            mimeType = mimeType,
+            includeThinking = thinkingEnabled
+        )
+        if (!firstAttempt.first && thinkingEnabled && firstAttempt.second.contains("thinking", ignoreCase = true)) {
+            return sendGeminiRequest(
+                endpoint = endpoint,
+                model = effectiveModel,
+                thinkingLevel = ThinkingConfig.TIER_OFF,
+                prompt = prompt,
+                imageBase64 = imageBase64,
+                mimeType = mimeType,
+                includeThinking = false
+            )
         }
         return firstAttempt
     }
 
     private fun sendGeminiRequest(
         endpoint: String,
+        model: String,
         thinkingLevel: String,
         prompt: String,
         imageBase64: String?,
@@ -164,35 +218,14 @@ $modeInstruction
     ): Pair<Boolean, String> {
         var conn: HttpURLConnection? = null
         return try {
-            val parts = JSONArray().apply {
-                put(JSONObject().put("text", prompt))
-                if (!imageBase64.isNullOrBlank() && !mimeType.isNullOrBlank()) {
-                    put(
-                        JSONObject().put(
-                            "inlineData",
-                            JSONObject()
-                                .put("mimeType", mimeType)
-                                .put("data", imageBase64)
-                        )
-                    )
-                }
-            }
-            val body = JSONObject().apply {
-                put("contents", JSONArray().put(JSONObject().put("parts", parts)))
-                val genConfig = JSONObject().put("temperature", 0.1)
-                if (includeThinking) {
-                    val budget = when (thinkingLevel) {
-                        "LOW" -> 1024
-                        "MEDIUM" -> 4096
-                        "HIGH" -> 8192
-                        else -> 0
-                    }
-                    if (budget > 0) {
-                        genConfig.put("thinkingConfig", JSONObject().put("thinkingBudget", budget))
-                    }
-                }
-                put("generationConfig", genConfig)
-            }
+            val body = buildGeminiRequestBody(
+                model = model,
+                thinkingLevel = thinkingLevel,
+                prompt = prompt,
+                imageBase64 = imageBase64,
+                mimeType = mimeType,
+                includeThinking = includeThinking
+            )
 
             conn = (URL(endpoint).openConnection() as HttpURLConnection).apply {
                 requestMethod = "POST"
@@ -248,9 +281,11 @@ $modeInstruction
         mimeType: String?,
         maxTokens: Int
     ): Pair<Boolean, String> {
-        val first = sendOpenRouterRequest(apiKey, thinkingLevel, prompt, imageBase64, mimeType, maxTokens, includeReasoning = thinkingLevel != "OFF")
-        if (!first.first && thinkingLevel != "OFF" && first.second.contains("reason", ignoreCase = true)) {
-            return sendOpenRouterRequest(apiKey, "OFF", prompt, imageBase64, mimeType, maxTokens, includeReasoning = false)
+        val normalized = ThinkingConfig.normalizeTier(thinkingLevel)
+        val enabled = ThinkingConfig.isThinkingEnabled(normalized)
+        val first = sendOpenRouterRequest(apiKey, normalized, prompt, imageBase64, mimeType, maxTokens, includeReasoning = enabled)
+        if (!first.first && enabled && first.second.contains("reason", ignoreCase = true)) {
+            return sendOpenRouterRequest(apiKey, ThinkingConfig.TIER_OFF, prompt, imageBase64, mimeType, maxTokens, includeReasoning = false)
         }
         return first
     }
@@ -291,8 +326,9 @@ $modeInstruction
                             .put("content", if (imageBase64 == null) prompt else contentArr)
                     )
                 )
-                if (includeReasoning && thinkingLevel in listOf("LOW", "MEDIUM", "HIGH")) {
-                    put("reasoning", JSONObject().put("effort", thinkingLevel.lowercase()))
+                val normalized = ThinkingConfig.normalizeTier(thinkingLevel)
+                if (includeReasoning && normalized in ThinkingConfig.THINKING_TIERS) {
+                    put("reasoning", JSONObject().put("effort", normalized))
                 }
             }
 

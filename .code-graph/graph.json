@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-14 21:14:10 (Asia/Taipei)",
+  "generated_at": "2026-12-19 19:47:11 (Asia/Taipei)",
   "root": "daily-ledger",
   "stats": {
-    "files": 23,
+    "files": 25,
     "edges": 1,
     "communities": 3
   },
@@ -38,22 +38,22 @@
       "lines": 638
     },
     {
+      "file": "android/app/src/main/java/com/bard0228/dailyledger/MainActivity.kt",
+      "in_degree": 0,
+      "out_degree": 0,
+      "lines": 575
+    },
+    {
       "file": "android/app/src/main/java/com/bard0228/dailyledger/LedgerLogic.kt",
       "in_degree": 0,
       "out_degree": 0,
       "lines": 511
     },
     {
-      "file": "android/app/src/main/java/com/bard0228/dailyledger/MainActivity.kt",
-      "in_degree": 0,
-      "out_degree": 0,
-      "lines": 463
-    },
-    {
       "file": "android/app/src/main/java/com/bard0228/dailyledger/ReceiptAiClient.kt",
       "in_degree": 0,
       "out_degree": 0,
-      "lines": 346
+      "lines": 382
     },
     {
       "file": "android/app/src/test/java/com/bard0228/dailyledger/LedgerLogicTest.kt",
@@ -89,7 +89,9 @@
       "android/app/src/main/java/com/bard0228/dailyledger/ReceiptAiClient.kt",
       "android/app/src/main/java/com/bard0228/dailyledger/ReceiptBackgroundWorker.kt",
       "android/app/src/main/java/com/bard0228/dailyledger/RecentLedgerStore.kt",
-      "android/app/src/test/java/com/bard0228/dailyledger/LedgerLogicTest.kt"
+      "android/app/src/main/java/com/bard0228/dailyledger/ThinkingConfig.kt",
+      "android/app/src/test/java/com/bard0228/dailyledger/LedgerLogicTest.kt",
+      "android/app/src/test/java/com/bard0228/dailyledger/ThinkingConfigTest.kt"
     ],
     "tests": [
       "tests/verify-codegs-v2.mjs",
@@ -174,13 +176,14 @@
       "imports": []
     },
     "android/app/src/main/java/com/bard0228/dailyledger/LedgerPrefs.kt": {
-      "lines": 104,
+      "lines": 117,
       "group": "android",
       "symbols": [
         "LedgerPrefs",
         "getActiveAiApiKey",
         "getAiProvider",
         "getApiToken",
+        "getDesiredThinkingLevel",
         "getGeminiApiKey",
         "getGeminiModel",
         "getOpenRouterApiKey",
@@ -232,10 +235,11 @@
       "imports": []
     },
     "android/app/src/main/java/com/bard0228/dailyledger/MainActivity.kt": {
-      "lines": 463,
+      "lines": 575,
       "group": "android",
       "symbols": [
         "MainActivity",
+        "applyThinkingClamp",
         "confirmDeleteRecord",
         "onCreate",
         "onDestroy",
@@ -286,12 +290,13 @@
       "imports": []
     },
     "android/app/src/main/java/com/bard0228/dailyledger/ReceiptAiClient.kt": {
-      "lines": 346,
+      "lines": 382,
       "group": "android",
       "symbols": [
         "ConnectionTestResult",
         "ReceiptAiClient",
         "analyzeReceipt",
+        "buildGeminiRequestBody",
         "buildReceiptPrompt",
         "callGemini",
         "callOpenRouter",
@@ -325,6 +330,20 @@
       ],
       "imports": []
     },
+    "android/app/src/main/java/com/bard0228/dailyledger/ThinkingConfig.kt": {
+      "lines": 144,
+      "group": "android",
+      "symbols": [
+        "ClampResult",
+        "ThinkingConfig",
+        "clampThinkingTier",
+        "findSupportedTiers",
+        "isThinkingEnabled",
+        "normalizeModel",
+        "normalizeTier"
+      ],
+      "imports": []
+    },
     "android/app/src/test/java/com/bard0228/dailyledger/LedgerLogicTest.kt": {
       "lines": 253,
       "group": "android",
@@ -342,6 +361,23 @@
         "pruneExpiredRecords_keepsOnlyWithin24Hours",
         "validateEntry_defaultsBlankDateToTodayTaipei",
         "validateEntry_respectsExplicitDateAndRejectsInvalidAmount"
+      ],
+      "imports": []
+    },
+    "android/app/src/test/java/com/bard0228/dailyledger/ThinkingConfigTest.kt": {
+      "lines": 120,
+      "group": "android",
+      "symbols": [
+        "ThinkingConfigTest",
+        "buildGeminiRequestBody_omitsThinkingConfigWhenOff",
+        "buildGeminiRequestBody_usesThinkingLevelNotThinkingBudget",
+        "clamp_flash38DowngradesXhighToHigh",
+        "clamp_flash38UpgradesMinimalToLow",
+        "clamp_heliumSupportsMinimal",
+        "clamp_normalizesWhitespaceCaseAndMatchesPrefix",
+        "clamp_offIsPreservedWithoutAdjustment",
+        "clamp_unknownModelKeepsOriginalValueWithWarning",
+        "tiers_containsFiveOrderedValues"
       ],
       "imports": []
     },

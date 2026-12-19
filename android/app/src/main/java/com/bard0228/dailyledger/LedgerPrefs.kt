@@ -13,6 +13,7 @@ object LedgerPrefs {
     private const val KEY_GEMINI_MODEL = "gemini_model"
     private const val KEY_OPENROUTER_API_KEY = "openrouter_api_key"
     private const val KEY_THINKING_LEVEL = "thinking_level"
+    private const val KEY_DESIRED_THINKING_LEVEL = "desired_thinking_level"
 
     const val PROVIDER_GEMINI = "gemini"
     const val PROVIDER_OPENROUTER = "openrouter"
@@ -57,9 +58,19 @@ object LedgerPrefs {
     }
 
     fun getThinkingLevel(context: Context): String {
-        val v = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_THINKING_LEVEL, "LOW")?.trim()?.uppercase()
-        return if (v in listOf("OFF", "LOW", "MEDIUM", "HIGH")) v!! else "LOW"
+        val raw = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_THINKING_LEVEL, ThinkingConfig.DEFAULT_TIER)
+        return ThinkingConfig.normalizeTier(raw)
+    }
+
+    fun getDesiredThinkingLevel(context: Context): String {
+        val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        val raw = prefs.getString(KEY_DESIRED_THINKING_LEVEL, null)
+        return if (raw != null) {
+            ThinkingConfig.normalizeTier(raw)
+        } else {
+            getThinkingLevel(context)
+        }
     }
 
     fun getActiveAiApiKey(context: Context): String {
@@ -83,7 +94,8 @@ object LedgerPrefs {
         geminiApiKey: String = getGeminiApiKey(context),
         geminiModel: String = getGeminiModel(context),
         openRouterApiKey: String = getOpenRouterApiKey(context),
-        thinkingLevel: String = getThinkingLevel(context)
+        thinkingLevel: String = getThinkingLevel(context),
+        desiredThinkingLevel: String = thinkingLevel
     ) {
         context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
             .edit()
@@ -94,7 +106,8 @@ object LedgerPrefs {
             .putString(KEY_GEMINI_API_KEY, geminiApiKey.trim())
             .putString(KEY_GEMINI_MODEL, geminiModel.trim().ifEmpty { DEFAULT_GEMINI_MODEL })
             .putString(KEY_OPENROUTER_API_KEY, openRouterApiKey.trim())
-            .putString(KEY_THINKING_LEVEL, thinkingLevel.trim().uppercase())
+            .putString(KEY_THINKING_LEVEL, ThinkingConfig.normalizeTier(thinkingLevel))
+            .putString(KEY_DESIRED_THINKING_LEVEL, ThinkingConfig.normalizeTier(desiredThinkingLevel))
             .apply()
     }
 
